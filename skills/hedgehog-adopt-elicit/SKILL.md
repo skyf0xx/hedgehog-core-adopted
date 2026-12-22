@@ -6,56 +6,36 @@ description: Use when `hedgehog-adopt` is about to add an intent for a large or 
 # Hedgehog Adopt Elicit
 
 A short clarifying pass for one oversized or ambiguous change request on
-an adopted repo, run in the same conversation already talking to the
-user — never as a detached subagent, since the answers are the point of
-asking. This is not `hedgehog-planning-intake`'s BMAD shelf run small:
-that shelf elicits product drivers (persistence, deployment target,
-integration surface) for a project that doesn't exist yet. Here the
-project already exists; what's missing is only the shape of *this one
-change*.
+an adopted repo, run in the conversation already talking to the user,
+since the answers are the point of asking. It is not `hedgehog-planning-
+intake`'s BMAD shelf run small: that shelf elicits product drivers for a
+project that doesn't exist yet, and here only the shape of this one
+change is missing.
 
 ## When this runs
 
 `hedgehog-adopt` calls this skill for one request at a time, right before
-it would otherwise call `hedgehog intent add` directly. A request needs
-this pass when its scope isn't already clear from how it was asked —
-"add billing," "support multi-tenancy," anything where a reasonable
-`--goal`/`--outcome` pair isn't obvious without more information. A
-request that's already bounded ("fix the auth timeout bug", "add a rate
-limit to the signup endpoint") skips this skill entirely.
+`hedgehog intent add`, when the scope isn't clear from how it was asked
+("add billing", "support multi-tenancy"). A bounded request ("fix the
+auth timeout bug") skips it.
 
 ## Ask, then fold the answers in
 
-Ask a small number of targeted questions — usually three or four, never
-a fixed script:
+Ask three or four targeted questions:
 
-- What's actually in scope for this change, in the user's own terms.
-- What's explicitly out of scope, if anything is likely to be assumed in
-  by mistake.
-- Any constraint the user already knows and hasn't said yet (a
-  compliance requirement, an existing table or endpoint this has to work
-  with, a deadline that affects how big a first cut should be).
+- What is in scope for this change, in the user's terms.
+- What is out of scope, where something is likely to be assumed in.
+- Any constraint the user already knows (a compliance requirement, an
+  existing table or endpoint to work with, a deadline that shapes a first
+  cut).
 
-Stop once the answers are enough to write a `--goal` and `--outcome` a
-stranger could build from without guessing — don't keep probing past
-that point, and don't ask about anything `hedgehog-adopt`'s own read of
-the repo (commands, seams, shape) already answered.
+Stop once the answers let a stranger build from the `--goal` and
+`--outcome` without guessing. What `hedgehog-adopt`'s read of the repo
+already settled (commands, seams, shape, stack, persistence, deployment
+target) stays unasked.
 
-Write the answers straight into the intent's `--goal`/`--outcome` text
-when `hedgehog-adopt` calls `hedgehog intent add`. Nothing here gets
-archived, written to disk, or locked — no file, no `.hedgehog/BMAD/`-style
-record. If the request turns out too large for one intent, say so and
-propose splitting it into more than one `hedgehog intent add` call,
-each sized the way every other adopted-repo intent is: a unit of change,
-not a domain module.
-
-## Constraints
-
-- Never elicit product-level drivers already settled by the repo's
-  existence — stack, persistence, deployment target. Those are
-  `hedgehog-planning-intake`'s questions for a project being built, not
-  this skill's for a change to one that exists.
-- Never write a file. This skill's only output is text that becomes part
-  of an intent's `--goal`/`--outcome`.
-- Never run for a request that's already bounded. Asking questions a
-  clear request already answered is friction, not diligence.
+Write the answers into the intent's `--goal`/`--outcome` text when
+`hedgehog-adopt` calls `hedgehog intent add`. Nothing is archived or
+locked, and no file is written. When the request is too large for one
+intent, propose splitting it across several `hedgehog intent add` calls,
+each a unit of change and no domain module.

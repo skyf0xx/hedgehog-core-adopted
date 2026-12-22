@@ -33,44 +33,37 @@ describe the state of work under discipline, not the state of this repo.
 A file with no entry under `hedgehog why` was never touched by Hedgehog —
 that's expected on an adopted repo, not a bug.
 
-**The packet is what actually runs**, same as any other core: `hedgehog
-plan` copies each layer's scope globs, verify command, and commit message
-onto the task row at compile time, and the packet is gated against that
-row, not against a live re-read of `core.yaml`. See `hedgehog-authored-
-loop`'s "core.yaml vs. the packet" for the drift/reconcile mechanics —
-they apply here unchanged.
+**The packet is what actually runs.** `hedgehog plan` copies each layer's
+scope globs, verify command, and commit message onto the task row, and
+the packet is gated against that row. `hedgehog-authored-loop`'s
+"core.yaml vs. the packet" has the drift and reconcile mechanics.
 
-### The skills — invoke these, don't improvise
+### The skills
 
 - **`hedgehog-authored-loop`** — every unit of change: `hedgehog claim`
   reserves the packet for one ready layer (`hedgehog next` previews it
-  read-only, without reserving), `layer-eng` builds it, `hedgehog
-  verify` gates and commits it. Also holds the Correction Protocol and
-  this core's Stop Condition (per-change here, not whole-graph — see
-  below).
+  without reserving), `layer-eng` builds it, `hedgehog verify` gates and
+  commits it. Also holds the Correction Protocol and this core's per-change
+  Stop Condition.
 - **`hedgehog-adopt`** — run again whenever new change-work enters play:
-  sizes the request (a large or ambiguous one gets a short clarifying
-  pass first), adds one or more intents for the change (goal, outcome,
-  which seam it touches), and runs `hedgehog plan`. Never re-proposes the
-  layer chain — that was fixed at adoption time. Can also refresh
-  `adoption.md`'s "Repo shape" section on request, but only that section.
+  sizes the request (a large or ambiguous one gets a short clarifying pass
+  first), adds intents for the change, and runs `hedgehog plan`. The layer
+  chain stays as locked at adoption. It can also refresh `adoption.md`'s
+  "Repo shape" section on request, and only that section.
 
-### The agents — delegate the judgment calls
+### The agents
 
-`layer-eng` builds one layer per `hedgehog claim`ed packet, working from
-the packet's ALLOWED SCOPE; it reports the work done and never commits
-it. See `hedgehog-authored-loop` for the claim/dispatch/verify sequencing,
-and `hedgehog-adopt` for how `planner`, `reviewer`, and `tweaker` route
-work onto this core — that's the source, not restated here.
+`layer-eng` builds one layer per claimed packet, inside its ALLOWED SCOPE,
+and reports without committing. `hedgehog-adopt` describes how `planner`,
+`reviewer`, and `tweaker` route work onto this core.
 
-## The constants (do not deviate)
+## The constants
 
 ### Stack: not Hedgehog's to choose
 
-This repo's language, package manager, and tooling are whatever they
-already were before adoption. Hedgehog never proposes converting them
-toward a shipped core's stack — not even as a suggestion. Every `verify`
-command in `.hedgehog/core.yaml` is one of this repo's own commands.
+This repo's language, package manager, and tooling are whatever they were
+before adoption. Every `verify` command in `.hedgehog/core.yaml` is one of
+this repo's own commands.
 
 ### Layout
 
@@ -83,22 +76,15 @@ command in `.hedgehog/core.yaml` is one of this repo's own commands.
 
 ### Core rules
 
-- **Change-scoped only.** No task ever describes pre-existing code as
-  work to do. A file with no artifact record was never built by
-  Hedgehog — `hedgehog why` says so plainly rather than erroring.
-- **One layer, one commit**, in the exact message `.hedgehog/core.yaml`
-  names for that layer.
-- **Scope is the boundary**, more load-bearing here than on a greenfield
-  core: on an unfamiliar codebase, blast radius is the primary risk, and
-  scope enforcement is the only mechanism that bounds it.
-- **The layer's own `verify` command — this repo's own command — gates
-  every commit.** Never weaken it to clear a gate.
-- **No global Stop Condition.** Adoption has no terminal state: it is the
-  permanent way change lands on this repo from here on, not a project
-  that finishes. "Done" is per-change (`hedgehog boundary` on the current
-  intent), never whole-graph.
-- **Fix wrong layers at the source** via the Correction Protocol — never
-  a downstream workaround.
-- **The layer chain itself is locked.** A layer in the wrong place or a
-  missing seam is a `hedgehog-adopt` re-run (adding a layer, never
-  reshaping history), not a quiet edit to `core.yaml`.
+- **Change-scoped only.** No task describes pre-existing code as work to
+  do; `hedgehog why` reports a file with no artifact record as never
+  built by Hedgehog.
+- **One layer, one commit**, in the message `.hedgehog/core.yaml` names
+  for that layer.
+- **Scope is the boundary.** On an unfamiliar codebase blast radius is the
+  primary risk, and scope enforcement is what bounds it.
+- **No global Stop Condition.** "Done" is per-change (`hedgehog boundary`
+  on the current intent), never whole-graph.
+- **The layer chain is locked.** A layer in the wrong place or a missing
+  seam is a `hedgehog-adopt` re-run (adding a layer), never an edit to
+  `core.yaml`.
